@@ -86,5 +86,22 @@ async function ring(code: string, version: number): Promise<void> {
   }
 }
 
+/** Delete rooms (and their ping rows) untouched for longer than maxAgeMs. */
+export async function deleteIdleRooms(maxAgeMs: number): Promise<string[]> {
+  const cutoff = new Date(Date.now() - maxAgeMs).toISOString();
+  const { data, error } = await admin()
+    .from("rooms")
+    .delete()
+    .lt("updated_at", cutoff)
+    .select("code");
+  if (error) throw error;
+
+  const codes = (data ?? []).map((row) => row.code as string);
+  if (codes.length > 0) {
+    await admin().from("room_pings").delete().in("code", codes);
+  }
+  return codes;
+}
+
 export class NotFound extends Error {}
 export class Conflict extends Error {}

@@ -55,8 +55,10 @@ npm run dev
 ```
 
 **4. Deploy.** Push to GitHub, import the repo at vercel.com, and add the same
-three variables under Settings → Environment Variables. Vercel detects Next.js
-on its own; there's nothing to configure.
+three variables (plus `CRON_SECRET`, any random string) under Settings →
+Environment Variables. Vercel detects Next.js on its own, including the daily
+cron job in `vercel.json` that clears idle rooms; there's nothing else to
+configure.
 
 ## Rules implemented
 
@@ -74,7 +76,6 @@ on its own; there's nothing to configure.
 
 ## Things you might want to add
 
-- Idle-room cleanup (a cron job deleting `rooms` older than a day)
 - A rate limit on room creation
 - Reconnect grace / kicking players who leave mid-round
 - Sound, and a "last move" highlight on opponents' grids
